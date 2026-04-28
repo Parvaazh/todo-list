@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Todo List</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="app-shell">
+    <section class="hero" aria-labelledby="page-title">
+        <div>
+            <p class="eyebrow">Spring Boot task board</p>
+            <h1 id="page-title">Todo List</h1>
+        </div>
+        <form method="post" th:action="@{/todos/completed}" th:if="${completedCount > 0}">
+            <button class="ghost-button" type="submit">Clear completed</button>
+        </form>
+    </section>
+
+    <section class="stats-grid" aria-label="Todo summary">
+        <article class="stat-card">
+            <span class="stat-label">Total</span>
+            <strong th:text="${totalCount}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Open</span>
+            <strong th:text="${remainingCount}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Done</span>
+            <strong th:text="${completedCount}">0</strong>
+        </article>
+        <article class="stat-card alert">
+            <span class="stat-label">Overdue</span>
+            <strong th:text="${overdueCount}">0</strong>
+        </article>
+    </section>
+
+    <section class="workspace">
+        <aside class="create-panel" aria-labelledby="create-title">
+            <h2 id="create-title">Add Task</h2>
+            <form class="add-form" method="post" th:action="@{/todos}" th:object="${todoForm}">
+                <div class="field wide">
+                    <label for="title">Task</label>
+                    <input id="title" type="text" th:field="*{title}" maxlength="90" placeholder="What needs to get done?" autofocus>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="priority">Priority</label>
+                        <select id="priority" th:field="*{priority}">
+                            <option th:each="priority : ${priorities}"
+                                    th:value="${priority}"
+                                    th:text="${priority.displayName}">Medium</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="dueDate">Due date</label>
+                        <input id="dueDate" type="date" th:field="*{dueDate}">
+                    </div>
+                </div>
+
+                <button class="primary-button" type="submit">Add task</button>
+            </form>
+            <p class="error" role="alert" th:if="${error}" th:text="${error}">Please enter a todo.</p>
+        </aside>
+
+        <section class="list-panel" aria-labelledby="list-title">
+            <div class="list-header">
+                <h2 id="list-title">Tasks</h2>
+                <nav class="filter-tabs" aria-label="Task filters">
+                    <a th:href="@{/}" th:classappend="${activeFilter == 'all'} ? 'active'">All</a>
+                    <a th:href="@{/(filter='active')}" th:classappend="${activeFilter == 'active'} ? 'active'">Open</a>
+                    <a th:href="@{/(filter='completed')}" th:classappend="${activeFilter == 'completed'} ? 'active'">Done</a>
+                    <a th:href="@{/(filter='overdue')}" th:classappend="${activeFilter == 'overdue'} ? 'active'">Overdue</a>
+                </nav>
+            </div>
+
+            <ul class="todo-list" th:if="${!todos.isEmpty()}">
+                <li class="todo-item" th:each="todo : ${todos}" th:classappend="${todo.completed} ? 'is-complete'">
+                    <form method="post" th:action="@{/todos/{id}/toggle(id=${todo.id})}">
+                        <button class="check-button" type="submit" th:aria-label="${todo.completed ? 'Mark incomplete' : 'Mark complete'}">
+                            <span th:text="${todo.completed ? 'Done' : ''}"></span>
+                        </button>
+                    </form>
+
+                    <div class="todo-content">
+                        <div class="todo-main">
+                            <span class="todo-title" th:text="${todo.title}">Example todo</span>
+                            <span class="priority-pill"
+                                  th:classappend="${' priority-' + todo.priority.cssClass}"
+                                  th:text="${todo.priority.displayName}">Medium</span>
+                        </div>
+                        <p class="todo-meta" th:if="${todo.dueDate != null}">
+                            <span th:text="${todo.overdue ? 'Overdue' : 'Due'}">Due</span>
+                            <time th:datetime="${todo.dueDate}" th:text="${todo.dueDate}">2026-04-28</time>
+                        </p>
+                    </div>
+
+                    <form method="post" th:action="@{/todos/{id}/delete(id=${todo.id})}">
+                        <button class="delete-button" type="submit" aria-label="Delete todo">Delete</button>
+                    </form>
+                </li>
+            </ul>
+
+            <div class="empty-state" th:if="${todos.isEmpty()}">
+                <h3>No tasks here</h3>
+                <p>Add a task or switch filters to see the rest of your list.</p>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>
